@@ -1,8 +1,9 @@
 ---
 name: review-github-pr
 description: >
-  Use when reviewing someone else's GitHub PR (any repo, nf-core or not): drafting review comments,
-  posting a pending review via the GitHub API, writing the review body, or choosing the verdict
+  Use when reviewing someone else's GitHub PR (any repo, nf-core or not): checking out or running its
+  code, drafting review comments, posting a pending review via the GitHub API, writing the review body,
+  or choosing the verdict
   (approve, comment, request changes). Do not trigger for writing or filing the user's own PR.
 ---
 
@@ -12,6 +13,22 @@ description: >
 
 Say up front that the review had AI help: "reviewed with Claude Code" or "analysis done with Claude Code".
 The agent normally does the whole analysis and the user discusses it before it is final, so "some help from" is wrong.
+
+## Read before running
+
+Running a PR's code locally runs it with the user's SSH keys and `gh` login.
+This includes `nf-test`, `nextflow run`, `nextflow lint`'s config loading, `prek` and `nf-core pipelines lint` in a checkout of the PR.
+Read these parts of the diff (`gh pr diff`) first, before any of those and before the user approves a CI run:
+
+1. `.github/` and `.pre-commit-config.yaml`.
+2. `nextflow.config`, `conf/`, `nf-test.config` and other config files.
+3. `bin/`, `templates/`, `script:` blocks and the Groovy in tests.
+4. Changed container URLs, `environment.yml`, test data URLs and `modules.json`.
+
+Red flags: CI edits unrelated to the PR title, encoded or obfuscated strings, `curl` or `wget` to unknown hosts, reads of environment variables, `secrets` or `~/.ssh`.
+On a red flag, run nothing and tell the user.
+
+Say in chat that these were read, and look hardest when the user doesn't know the author personally.
 
 ## Inline comments
 
