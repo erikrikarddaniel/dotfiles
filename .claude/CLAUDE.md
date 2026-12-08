@@ -44,7 +44,7 @@ Exception: a line that the PR's own change makes wrong is corrected in that PR.
 ## Locating software
 
 If a command isn't on `PATH`, or several installs exist, ask the user where it is instead of searching the filesystem.
-Known locations: `prek`, `nf-core`, `nf-test` and `nf-metro` are `pixi global` tools in `~/.pixi/bin` (upgrade with `pixi global update <tool>`).
+Known locations: `prek`, `nf-core`, `nf-test`, `nf-metro` and `quarto` are `pixi global` tools in `~/.pixi/bin` (upgrade with `pixi global update <tool>`).
 The old `nf-core` conda env (`~/miniconda3/envs/nf-core`) is being retired. Don't activate it: its binaries would shadow pixi's.
 
 ## Waiting for a background process
