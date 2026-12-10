@@ -190,6 +190,7 @@ Put the rest in the commit message.
 - Plain words: "We changed X because Y", not "This PR introduces". No headings.
 - Show the draft in chat in a four-backtick `markdown` fence, wait for edits, and use the user's final text.
 - A one-file spec or doc fix earns a few lines, however much investigation sits behind it.
+- Optional: detail a reviewer may want to check (a before/after table, verification specifics, side decisions) goes after the short text in a folded `<details><summary>More detail (AI-assisted, written with Claude)</summary>` block. The short text must stand alone without it. The fold is not a place for the cut list above, except tables, and never for private runs or "first I tried X" stories. (nf-core/cutandrun#332)
 - State the invariant before the mechanism. One idea per sentence.
 
 ### Voice in text posted under the user's name
