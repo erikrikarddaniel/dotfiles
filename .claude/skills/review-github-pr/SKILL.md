@@ -13,6 +13,7 @@ description: >
 
 Say up front that the review had AI help: "reviewed with Claude Code" or "analysis done with Claude Code".
 The agent normally does the whole analysis and the user discusses it before it is final, so "some help from" is wrong.
+Write the body and inline comments without "I", "my" or "me" (see "Voice in text posted under the user's name" in the global CLAUDE.md): what the agent did or did not do is "Claude Code did not run the pipeline", a judgement is impersonal or "we".
 
 ## Read before running
 

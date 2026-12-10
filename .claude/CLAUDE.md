@@ -178,7 +178,7 @@ nf-core/taxmarker was renamed from nf-core/sativa: older notes naming sativa mea
 - To fix a filed PR body, `gh pr edit --body-file` fails in gh 2.45. Use `gh api -X PATCH repos/OWNER/REPO/pulls/N -F body=@file`.
 - Keep the AI-disclosure line.
 
-### PR descriptions: short, first person, shown in chat first
+### PR descriptions: short, "we" voice, shown in chat first
 
 Reviewers read it to decide whether to approve, not to reconstruct the investigation. Two reviewers on two repos said a description was longer than its change.
 Put the rest in the commit message.
@@ -187,10 +187,20 @@ Put the rest in the commit message.
 - Then: why (the mechanism, not the path taken to find it), what changed, how it was verified (a list of what was run).
 - Cut: benchmark tables, sample data, quoted code, per-finding headings, restating the diff, "first I tried X" stories, and the private run the bug was found on (machine, dataset, fork branch, resume instructions). Describe the failure as a property of the code.
 - Keep the linked issue and the CHANGELOG note (including a deliberate absence, with the reason).
-- Plain words: "I changed X because Y", not "This PR introduces". No headings.
+- Plain words: "We changed X because Y", not "This PR introduces". No headings.
 - Show the draft in chat in a four-backtick `markdown` fence, wait for edits, and use the user's final text.
 - A one-file spec or doc fix earns a few lines, however much investigation sits behind it.
 - State the invariant before the mechanism. One idea per sentence.
+
+### Voice in text posted under the user's name
+
+Never write "I", "my" or "me" in anything posted as the user: PR descriptions, review bodies, inline comments, issue comments.
+A maintainer objected (nf-core/phyloplace#126, 2026-12-10) to an LLM speaking as the user in first person.
+
+- Work the user and Claude did together: "we" ("We changed X because Y", "We checked it with ...").
+- A step only Claude did, such as an analysis or a run: name it, in the third person ("Claude Code compared the files with the sources", "Claude Code did not run the pipeline").
+- A review's judgement: impersonal ("Thanks, the points are addressed", "No further comments"), or "we" if it speaks for the user and Claude.
+- Plans in the future tense follow the same rule: "the release date will be set just before merging", not "I will set it".
 
 ## Direct pushes to upstream dev/master
 
