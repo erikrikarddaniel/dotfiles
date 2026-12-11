@@ -52,6 +52,16 @@ The old `nf-core` conda env (`~/miniconda3/envs/nf-core`) is being retired. Don'
 Never use `until ! pgrep -f "<pattern>"; do sleep N; done`: the waiter's own command line matches `<pattern>`, so it never ends.
 Wait on the PID (`while kill -0 <pid> 2>/dev/null; do sleep N; done`), or bracket one character of the pattern (`pgrep -f "[n]f-test test ..."`).
 
+## Keep requests to outside services light
+
+Public services (UniProt, AlphaFold DB, RCSB, NCBI, GitHub, package indexes) are strained by agent traffic, so ask for as little as possible.
+
+- Look for a bulk file, local copy or batch endpoint before making many single requests.
+- Ask only for what the next step needs: sample, then extend; check a candidate when it is chosen, not every possible one.
+- Cache every answer on disk, "no match" included, so a rerun or an interrupted run repeats nothing.
+- Go sequentially with a pause, send a generic `User-Agent` (no name, email or project), honour `Retry-After`, and stop after a few failures instead of retrying in a loop.
+- Probe with a handful of requests before scaling up, and say in chat roughly how many a script will make.
+
 ## Never delete a branch or commit behind a large run
 
 A large run (days of compute, analysed afterwards) must stay reproducible from its code.
