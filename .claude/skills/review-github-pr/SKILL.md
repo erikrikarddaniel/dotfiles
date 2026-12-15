@@ -57,6 +57,18 @@ Accepting a suggestion that changes what a snapshot contains also needs the `.sn
 - Tests that cannot fail on the tool's behaviour, inputs no test exercises, wrong `meta.yml` descriptions.
 - For channel changes, ask whether each relationship is 1:1, 1:many or a deliberate cartesian, and whether the operator matches (see `nextflow-gotchas`).
 
+## Re-reviews
+
+Find everything that matters in the first review. A re-review is not a second hunt.
+Once the author has addressed the original concerns, post a new finding only if it is serious: wrong results, data loss, a security problem, or a break for other pipelines.
+Style, extra tests, documentation gaps and "while at it" points do not qualify. Keep them out of the draft, or mention them to the user in chat only.
+A problem the first review missed counts as new.
+(nf-core/modules#14492: two re-reviews in a row each added new findings. The author answered that a fix "should be in another PR", and the user agreed.)
+
+- Check each earlier point (addressed or not), CI, and the delta since the last reviewed commit. Then give a verdict.
+- A serious problem in a component the PR only wraps (a tool, another repo) is a follow-up issue or PR there. Do not block this PR on it. Asking for the limitation to be documented and linked is enough.
+- A red CI from an unregenerated snapshot is a legitimate re-review point, because it blocks the merge.
+
 ## Choosing the verdict
 
 Recommend one and name it; leave the final call to the user.
