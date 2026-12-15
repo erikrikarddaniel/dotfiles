@@ -37,7 +37,7 @@ Rough order:
 1. **Final comment and doc pass over the whole repo**, not just files the release's PRs touched (concise, to the point, clear, sufficiently detailed). It is the last checkpoint before things become visible and permanent.
 2. Pre-release issue triage.
 3. `nf-core pipelines lint --release`.
-4. CHANGELOG finalised: no leftover `#NN`. Name significant reviewers in entries (see `nf-core-pipeline-dev`), before the release PR is reviewed.
+4. CHANGELOG finalised: no leftover `#NN`. Sweep every merged PR's reviews and add each approving reviewer missing from its entry (rule in `nf-core-pipeline-dev`), before the release PR is reviewed.
 5. `nf-core pipelines bump-version`.
 6. `dev` → `master` release PR, two reviews via `#release-review-trading`. Often a one-for-one trade with another maintainer.
 7. Tag the GitHub release with the bare version (no `v`).
