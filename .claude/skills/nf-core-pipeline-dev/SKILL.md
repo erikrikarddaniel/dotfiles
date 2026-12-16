@@ -56,6 +56,7 @@ Nothing lints this. When adding or touching a test config, sweep the directory: 
   Reserve the heading `Breaking changes` for major releases; leave it out of `dev` and of minor and patch releases, even if a reviewer calls a change breaking. Raise the version question with the user instead.
   Renamed raw tool output goes under `Changed`. Corrected values or column names go under `Fixed`, with a plain warning about what users will notice.
   A higher minimum Nextflow version alone does not make a release major.
+- Don't edit the section of a released version, not even to correct an old choice of heading.
 - Handles: author, plus every reviewer who approved, a bare LGTM included (the user's standing rule since phyloplace 2.4.0, confirmed 2026-11-25). A plain COMMENTED review is not an approval. A review given elsewhere, e.g. on Slack, counts when the user names it. Style `(by @author, reviewed by @reviewer)`.
   Add the handle when the approval arrives. Before a release PR, audit every entry of the release section against `pulls/N/reviews`, not only the PR in hand: a merged entry on `dev` may lack the handle.
 
