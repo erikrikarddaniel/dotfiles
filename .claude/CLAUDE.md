@@ -155,6 +155,18 @@ When a codebase has a documented fragile area, self-test new code against it bef
 Trace every consumer's contract, not just the path already tested.
 When unsure something is a bug, first isolate and run just the suspicious expression; reserve full-scale runs for confirming a fix.
 
+## Rules over another tool's output: read the real output first
+
+A rule, parser or classifier on the output of another tool (which column marks a rank, when a label is cut, what a flag means) is only as right as the assumption about that output.
+Tests built from the same assumption pass whatever it is.
+
+- Before designing the rule, read real output of that tool, and build test inputs from real rows, not from the format you expect.
+  (taxmarker#156: the "species flag" rule took a full-lineage label for a species-level flag; sativa-epang writes the full lineage whenever the chain below the mismatch has one child at every step, and the planted phylum swaps passed the test because of the bug.)
+- When a review finds one instance, list the sibling inputs of the same class before fixing it, and fix the class.
+  (taxmarker#154: one outlier lineage shifts the checked rank. The warning covered "most lineages do not reach the rank"; the author then found "one extra rank shifts it and every lineage still reaches it".)
+- Run an independent review before the PR for this kind of work, and put the paths of real output files in the brief, so the reviewer can test the rule on them.
+  Ask the author of the tool one short question about its output first when the rule depends on its internals.
+
 ## Bibliographies in analysis projects
 
 Projects from `dltemplates` carry `grateful-refs.bib` (generated, never edited), `tools.bib` (shared tool and database citations, keyed by the tool's own name: `hmmer`, `gtdb`) and `bibliography.bib` (everything else).
