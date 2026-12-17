@@ -61,7 +61,8 @@ Accepting a suggestion that changes what a snapshot contains also needs the `.sn
 
 Find everything that matters in the first review. A re-review is not a second hunt.
 Once the author has addressed the original concerns, post a new finding only if it is serious: wrong results, data loss, a security problem, or a break for other pipelines.
-Style, extra tests, documentation gaps and "while at it" points do not qualify. Keep them out of the draft, or mention them to the user in chat only.
+Style, extra tests, documentation gaps and "while at it" points do not hold back an approval.
+A missing test for what the PR itself sets out to do may still go in the body as a non-blocking note on an Approve (nf-core/modules#14539). Mention other such points to the user in chat only.
 A problem the first review missed counts as new.
 (nf-core/modules#14492: two re-reviews in a row each added new findings. The author answered that a fix "should be in another PR", and the user agreed.)
 
