@@ -180,11 +180,15 @@ The conventions in the skills are the user's own for these repos. In someone els
 nf-core/taxmarker was renamed from nf-core/sativa: older notes naming sativa mean the same pipeline.
 
 - **No `CLAUDE.md` in nf-core pipeline repos** (core-team consensus, 2026-07). Use `AGENTS.md`. Remove a leftover committed `CLAUDE.md` in whatever PR is in flight.
-- **Before any change is ready or goes to a PR, run all four** (the user often forgets the first, so do it proactively):
+- **Before any change is ready or goes to a PR, run all five** (the user often forgets the first, so do it proactively):
   1. `prek run -a`
   2. `nf-core pipelines lint` (`--release` when the PR targets `master`/`main`)
   3. `NXF_VER=<min from nextflow.config> nextflow lint .` and again with the latest Nextflow
   4. A comment pass over every changed file, per "Code Comments" above, hunting for AI-narration comments. A comment sitting in a `script:` block ends up in `.command.sh`.
+  5. An independent review, also for small config or docs changes: a fresh agent gets the diff and "would a maintainer block this?", not the reasoning behind the change.
+     It may run the pipeline tests. Where the PR promises something a user sees (a MultiQC section, a summary table), it opens the real output and checks the promise there; a test that a file exists proves nothing about its content.
+     Fix what holds up, and say in the PR that the review was done.
+     (nf-core/magmap#329: raw and trimmed FastQC were meant to share General Stats rows but landed on separate rows; the tests checked only file names.)
 
   The `ponytail` and `caveman` plugins were installed 2026-09-17 to curb comment bloat. Whether they help is not yet observed.
 - **A new param needs its default in two places**: `nextflow_schema.json` and the top-level `params {}` block of `nextflow.config`.

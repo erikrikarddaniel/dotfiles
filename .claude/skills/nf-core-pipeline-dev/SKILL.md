@@ -32,6 +32,14 @@ taxmarker has six non-nullable numeric params without a default in `main.nf` (20
 **Two places for a default:** `nextflow_schema.json` and the top-level `params {}` of `nextflow.config`.
 The schema default doesn't backfill at runtime. If a new param "isn't doing anything", check this first, and run `nf-core pipelines lint`.
 
+**Deprecating a param:** besides the note in the schema help text, print a `log.warn` at runtime when it is set. A help-text note alone reaches nobody running the pipeline. (nf-schema's `deprecated` keyword has its own problems, so don't rely on it.)
+
+## Porting a feature another nf-core pipeline has
+
+When a feature already exists in another nf-core pipeline (rnaseq, sarek, mag), diff against that pipeline's whole implementation: workflow code, `conf/modules.config`, `assets/` (MultiQC config), module `ext` settings.
+Adopt each part, or reject it with a stated reason. A partial copy is what reviewers block.
+(nf-core/magmap#329 took rnaseq's raw/trimmed FastQC split but not its `extra_fn_clean_exts` suffix cleaning or its layering of the user's `--multiqc_config` over the default, so the feature did not work and a custom config dropped it.)
+
 ## Params flow in as values
 
 `main.nf` passes `params.*` into `workflows/<pipeline>.nf` as explicit `take:` arguments. Nothing at or below that workflow reads `params.*` directly. (Not ampliseq, a deliberate exception.)
