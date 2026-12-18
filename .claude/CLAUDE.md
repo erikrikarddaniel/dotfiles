@@ -9,6 +9,7 @@ Load the matching skill before starting that kind of work:
 - `nf-core-modules`: adding, patching or testing modules and subworkflows, or contributing to nf-core/modules.
 - `nf-core-sync-release`: template syncs and pipeline releases.
 - `review-github-pr`: reviewing someone else's PR.
+- `scilifelab-figshare-upload`: uploading or updating a dataset in the SciLifeLab Data Repository (README and manifest, DOIs, Parquet, API upload, reviewer checks).
 
 ## This file's location
 
