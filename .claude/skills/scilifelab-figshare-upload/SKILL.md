@@ -87,7 +87,8 @@ Published files cannot be altered; changing files or an embargo sends the item b
 - Editors with open buffers (gvim) overwrite changes made by others: close or `:e!` before and after.
 - `ls`-based manifests include editor swap files: the scripts skip dotfiles.
 - The upload scripts of SciLifeLab (github.com/ScilifelabDataCentre/SciLifeLab-Data-Repository-API-examples) use `https://api.figshare.com/v2/`; the token selects the SciLifeLab repository.
-- Whether replacing files of an item already in review withdraws the review is not documented; ask figshare@scilifelab.se first.
+- Replacing files of a published item (v1, embargoed) or of an item in review with `upload_missing.py --go --replace` works; the item then has to be submitted for review again (user's report, 2026-12-21).
+  Update all READMEs and checksum files first so the items go to review only once.
 - Keep API calls few: the script makes about two read calls per item plus the uploads.
 
 ## Pattern for reproducible derived data without storing inputs
