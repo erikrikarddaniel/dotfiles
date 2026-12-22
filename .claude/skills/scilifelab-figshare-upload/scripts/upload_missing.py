@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """Upload the files of a local directory that are missing from a Figshare draft item.
 
-Usage: FIGSHARE_TOKEN=... upload_missing.py ITEM_ID DIR [--go] [--replace]
+Usage: upload_missing.py ITEM_ID DIR [--go] [--replace]
+       upload_missing.py --list-ids ITEM_ID > itemN.tsv
+The token is read from $FIGSHARE_TOKEN, else from ~/.config/figshare/token (mode 600).
        upload_missing.py --selftest
+
+--list-ids prints a TSV (item, name, id, size, md5, status) of the remote files.
+The ids go in ndownloader.figshare.com/files/<id>?private_link=<token> URLs;
+a replaced file gets a new id, so list again after any --replace.
 
 Without --go it only prints what it would do.
 A remote file with the same name but another MD5, or not yet "available", is reported and left alone;
@@ -16,13 +22,21 @@ API = "https://api.figshare.com/v2/"
 CHUNK = 1 << 20
 
 
+def token():
+    t = os.environ.get("FIGSHARE_TOKEN")
+    if not t:
+        with open(os.path.expanduser("~/.config/figshare/token")) as f:
+            t = f.read().strip()
+    return t
+
+
 def call(method, url, data=None, binary=False, retries=5):
     if not url.startswith("http"):
         url = API + url
     body = data if binary or data is None else json.dumps(data).encode()
     for attempt in range(retries):
         req = urllib.request.Request(url, data=body, method=method)
-        req.add_header("Authorization", "token " + os.environ["FIGSHARE_TOKEN"])
+        req.add_header("Authorization", "token " + token())
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
                 raw = r.read()
@@ -66,6 +80,14 @@ def classify(local, remote):
     return ok, missing, differs, pending
 
 
+def ids_tsv(item, remote_files):
+    rows = ["\t".join(["item", "name", "id", "size", "md5", "status"])]
+    for f in sorted(remote_files, key=lambda f: f["name"]):
+        md5 = f.get("computed_md5") or f.get("supplied_md5")
+        rows.append("\t".join(map(str, [item, f["name"], f["id"], f["size"], md5, f["status"]])))
+    return "\n".join(rows) + "\n"
+
+
 def upload(item, path, name, md5, size):
     info = call("POST", f"account/articles/{item}/files", {"name": name, "md5": md5, "size": size})
     info = call("GET", info["location"])
@@ -84,6 +106,9 @@ def selftest():
     remote = {"a": ("m0", 0, "available"), "b": ("xx", 1, "available"), "c": ("m2", 2, "created"),
               "d": ("m3", 3, "moving_to_final")}
     assert classify(local, remote) == (["a"], ["e"], ["b", "c"], ["d"])
+    t = ids_tsv("7", [{"name": "b", "id": 2, "size": 5, "computed_md5": "", "supplied_md5": "m", "status": "available"},
+                      {"name": "a", "id": 1, "size": 4, "computed_md5": "x", "status": "available"}])
+    assert t == "item\tname\tid\tsize\tmd5\tstatus\n7\ta\t1\t4\tx\tavailable\n7\tb\t2\t5\tm\tavailable\n", t
     print("selftest ok")
 
 
@@ -91,6 +116,10 @@ def main(argv):
     if "--selftest" in argv:
         return selftest()
     args = [a for a in argv if not a.startswith("--")]
+    if "--list-ids" in argv:
+        (item,) = args
+        sys.stdout.write(ids_tsv(item, call("GET", f"account/articles/{item}/files?page_size=1000")))
+        return
     go, replace = "--go" in argv, "--replace" in argv
     item, d = args
     art = call("GET", f"account/articles/{item}")

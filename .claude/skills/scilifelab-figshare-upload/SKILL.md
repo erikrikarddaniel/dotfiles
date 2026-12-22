@@ -65,7 +65,7 @@ Published files cannot be altered; changing files or an embargo sends the item b
    Slurm's shared partition gave about 0.9 GB per core: the first job died by OOM because DuckDB's `memory_limit` exceeded the allocation.
    Ask for `-n 32` (28 GB) and set `--memory 20GB`.
 5. **Upload with the API script, not the browser** (browser uploads of large files fail, and it cannot resume).
-   Token: Account, Applications, personal token; export `FIGSHARE_TOKEN` in the shell, never in chat or in a file.
+   Token: Account, Applications, personal token. Keep it in `~/.config/figshare/token` (mode 600), which the script reads when `FIGSHARE_TOKEN` is not set; never paste it in chat or put it in a project.
    The cluster login nodes reach `api.figshare.com`, so run the script where the files are.
    ```
    scripts/upload_missing.py ITEM_ID DIR              # dry run: ok / missing / differs / pending / remote only
@@ -76,6 +76,31 @@ Published files cannot be altered; changing files or an embargo sends the item b
    It uploads one file at a time with retries, never publishes, never touches remote-only files.
 6. **Final dry run per item** must say `missing 0, differs 0, pending 0`.
 7. **Fill in the form** (title, authors, categories, at least three keywords, description, licence, publisher, contact e-mail, human data flag, funding, related materials), then "Submit for review".
+
+## Giving students access while items are embargoed
+
+An embargoed item (`embargo_type: file`) lists no files in the public API, even with a private link (`articles/<id>?private_link=<token>` gives metadata and an empty file list), and `figshare.com/s/<token>` is a JavaScript page that scripts cannot read.
+A file can still be fetched, with the numeric file id:
+
+```
+curl -L -o NAME "https://ndownloader.figshare.com/files/<id>?private_link=<token>"
+```
+
+Use the host `ndownloader.figshare.com`: `figshare.com/ndownloader/...` answers HTTP 202 with an AWS WAF challenge.
+It redirects to a presigned S3 URL that expires after 10 s, so let `curl -L` follow it at once.
+Checked 2026-12-21: a 1.9 MiB Parquet file from an embargoed item matched its md5.
+
+The ids are not secret, the private-link token is.
+Generate the id list after the last upload or replace (a replaced file gets a new id):
+
+```
+scripts/upload_missing.py --list-ids ITEM_ID > itemN.tsv    # item, name, id, size, md5, status
+```
+
+Keep one TSV per item, and the link tokens, in a private repository that students are invited to when the data for their project is chosen.
+The token stays in one variable per item at the top of the project's `data/Makefile`, so replacing it with the DOI after publication is one edit.
+Once the embargo ends, the API lists files, ids and md5s without any link, and the TSVs are no longer needed.
+Prefer `.parquet` over `.tsv.gz` where both exist, and verify each download against the md5.
 
 ## Gotchas that cost time
 
