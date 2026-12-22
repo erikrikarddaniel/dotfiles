@@ -63,6 +63,14 @@ Public services (UniProt, AlphaFold DB, RCSB, NCBI, GitHub, package indexes) are
 - Go sequentially with a pause, send a generic `User-Agent` (no name, email or project), honour `Retry-After`, and stop after a few failures instead of retrying in a loop.
 - Probe with a handful of requests before scaling up, and say in chat roughly how many a script will make.
 
+## Seqera token for Wave builds
+
+The user's Seqera token is in `~/.config/seqera/token` (mode 600, outside git).
+Never read, print, grep or copy that file, and never put the token in a shell profile or any file.
+Anonymous Wave builds hit HTTP 429 per IP, so `nf-core modules containers create` needs the token.
+The user runs the command with `!`, which loads the token for that command only:
+`! TOWER_ACCESS_TOKEN="$(cat ~/.config/seqera/token)" nf-core modules containers create <module> --dir . --force`
+
 ## Never delete a branch or commit behind a large run
 
 A large run (days of compute, analysed afterwards) must stay reproducible from its code.
