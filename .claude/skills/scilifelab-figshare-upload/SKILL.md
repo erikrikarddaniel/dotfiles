@@ -44,6 +44,7 @@ Published files cannot be altered; changing files or an embargo sends the item b
 - `README.txt` (plain text; Markdown inside is fine), `MANIFEST.txt`, `md5sums.txt`.
   The user's example for the manifest: `name [size]` per line, sizes in KiB/MiB/GiB, byte order, every file except itself.
   The README is a file of its own, not inside an archive.
+- An item holding pipeline run output also includes the run's MultiQC report (`multiqc_report.html`), as a file of its own.
 - README content: title; what the item holds; authors with ORCID; own DOI; `Last updated: YYYY-MM-DD`; funding; the other items with DOIs; run or method record (versions, commit, parameters, launches);
   a table of every file and table with rows and columns; samples; "Not included"; licence; what is unknown (database versions not recorded, and so on).
   One sentence per line.
