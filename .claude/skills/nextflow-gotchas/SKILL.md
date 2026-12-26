@@ -7,6 +7,8 @@ description: >
   stageAs, or gzip handling between modules. Also for tests of channel ordering and concurrency,
   for upgrading the Nextflow version of a project or a running large run (26.10 changes), and for
   static typing (`nextflow.enable.types`, typed processes, records, the `output {}` block).
+  Also when checking that a run really did what it should: missing tasks, resolved `ext.args`, a
+  selector that matches nothing, a new nf-test snapshot.
 ---
 
 # Nextflow gotchas
@@ -85,6 +87,20 @@ No container pull, no executor queueing. metatdenovo already does this for `_mqc
 Do gunzip and gzip inside the module that processes the file, not in separate `PIGZ_*` modules between steps: a bridging step leaves a large uncompressed intermediate in `work/`.
 If the tool can't read gzip natively (check empirically; KofamScan can't, and a `<(gunzip -c ...)` FIFO fails because it is read once per profile), patch the vendored module (`nf-core modules patch`): gunzip the input at the top, gzip the output at the bottom, `rm` the intermediate.
 The patched module can then no longer go upstream as is.
+
+## Exit 0 is not evidence
+
+A run, a test and a changed option can all succeed while the result is wrong. Check the thing itself.
+(Found while reviewing nf-core/agents#24, 2026-12; each item was run on Nextflow 26.04.6.)
+
+- **A process that never ran leaves no trace.** An empty input channel skips it and the run exits 0. Count finished tasks per process from the trace file and compare with the processes the change should run; a missing one is absent from the list:
+  `awk -F'\t' 'NR==1{for(i=1;i<=NF;i++)c[$i]=i;next} $c["status"]~/^(COMPLETED|CACHED)$/{sub(/ \(.*/,"",$c["name"]);n[$c["name"]]++} END{for(p in n)print n[p],p}' results/pipeline_info/execution_trace_*.txt`
+  It gives the same result with awk, mawk, gawk and busybox.
+- **Print the resolved config, don't read the files.** `nextflow -c extra.config config -profile test -flat | grep ext.args` (`-c` goes before `config`). A later file replaces `ext.args` of a process as a whole string and keeps its other keys such as `ext.prefix`. In the template, `conf/modules.config` is included after the profiles, so it beats `conf/test.config`; a `-c` file beats both.
+- **A misspelt `withName` selector only warns**: `There's no process matching config selector: X -- Did you mean: Y?`. `grep 'no process matching' .nextflow.log` after each selector change. The warning is normal for processes that the chosen params disable. To see that an option arrived, read `.command.sh` of the task.
+- **A new nf-test snapshot passes on its first run**, whatever the output is. Run `nf-test test <file> --ci`, which fails on a missing snapshot, and read the new `.snap` for empty channels, odd file names and the md5 of an empty file (`d41d8cd98f00b204e9800998ecf8427e`).
+- **Bug fix: run the failing test on the base revision first**, so a failure that is already there is reported and kept out of the diff.
+- **`.join()` mismatches**: `failOnMismatch: true` turns a silently dropped sample into `Join mismatch for the following entries: key=[...]`; add `failOnDuplicate: true` when joining on `meta.id`.
 
 ## Upgrading Nextflow (26.10 and later)
 
