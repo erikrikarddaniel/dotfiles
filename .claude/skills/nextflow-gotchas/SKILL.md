@@ -42,6 +42,16 @@ This gives a fast, deterministic red test.
 
 ## A reference, database or index as its own process input
 
+**New modules and subworkflows take one input that holds everything, databases and references included** (the user's preference).
+In untyped code that is one tuple: `tuple val(meta), path(query), path(db), val(model)`, with `[]` for an absent file.
+A separate database channel goes wrong when a module is called with different queries *and* different databases: they pair by arrival order, or only the first database is used.
+With one input the caller states the pairing: `.combine(ch_db)` for every query against every database, a keyed `.join()` or `.combine(by: 0)` for each query with its own.
+`.combine()` splices a list item into the tuple, so a bare `[]` (no database) vanishes and shifts the fields: wrap it as `[[]]`.
+nf-core/modules is moving the same way: each module takes one record and emits one record, with `id` and the needed meta fields at the top level (nf-co.re/blog/2026/types-and-records, 2026-11-18; its example moves `fasta` and `fai` from a second input into the record).
+Changing the inputs of a published module breaks every caller, so do it once: check first whether to go straight to the record form.
+
+Many existing modules still have a separate database input. For those:
+
 Inputs beside the per-sample data are separate channels and pair by arrival order. Ask, in a module call, a subworkflow `take:` or a review:
 
 1. One shared item, or one per sample? A shared item must be a value channel (`.first()` or `channel.value()`). A one-item queue channel pairs with the first sample only and the rest never run.
@@ -130,5 +140,6 @@ Syntax is unchanged since 26.04. Source: docs.seqera.io/nextflow/{static-typing,
 What stands in the way for the user's nf-core pipelines (checked on taxmarker, 2026-11-12):
 - `.out` is used throughout `workflows/taxmarker.nf` and the subworkflows; every module has `when: task.ext.when`; modules use `tuple val(meta), path(...)` and the meta-map rule, not records. A typed `main` workflow calling untyped vendored modules is not documented either way: test with a one-process spike before planning.
 - `publishDir` lives in `conf/modules.config` (default rule per process name plus many overrides); the `output {}` block would move it into code, and nf-core template tooling still expects `publishDir`.
+- nf-core has announced the target form for modules (one input record, one output record, `topic:` for versions, `<tool>_args` and `output_prefix` fields instead of developer use of `ext`): nf-co.re/blog/2026/types-and-records. The post advises Nextflow 26.10.4 or later for functions that return records (resume) and 26.10.6 for staged scripts.
 - The nf-core template and nf-core/modules are untyped; convert only after they move, or in a branch that can follow the template.
 - Agent helper: `migrate-nextflow-code` in `nextflow-io/agent-skills` (`/plugin install nextflow@nextflow-io-agent-skills`) iterates with `nextflow lint`. Read its output before accepting; it rewrites signatures and `publishDir`.
