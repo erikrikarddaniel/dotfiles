@@ -109,6 +109,11 @@ Applies to figures, tables and supplementary items in any manuscript or Quarto t
 - A one-line summary on a public function is fine. TODOs are fine without issue IDs, but a TODO doesn't replace in-scope work.
 - In a Nextflow `script:`/`stub:` block, a comment is copied into `.command.sh`, so it is user-visible. Keep those shortest.
 
+## Closure and lambda parameters
+
+Always declare the parameters of a closure or lambda (`{ line -> ... }`); never use an implicit iterator such as Groovy's `it`.
+This holds in Nextflow workflows, config files, module scripts and nf-test files, one-liners included.
+
 ## Verifying claims with scripts
 
 When a script written to verify a claim throws on real input, the exception is a finding about the input: the data has a shape the model doesn't cover.
