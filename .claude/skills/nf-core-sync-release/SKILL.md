@@ -50,3 +50,5 @@ Once approved, push a "Set release date for vX.Y.Z" commit to `upstream/dev`, th
 Cut it from the previous release tag, cherry-pick the fixes' merge commits with `git cherry-pick -m 1 <merge sha>`, expect CHANGELOG conflicts, and fix the version string in test snapshots (`"nf-core/<pipeline>": "vX.Y.Z"`). Afterwards merge `master` back into `dev`.
 
 **GitHub release description:** thank everyone who contributed code or reviewed a PR in the cycle, except the user. Sweep the merged PRs (`gh pr list --state merged`, `gh api .../pulls/N/reviews`, co-author trailers) across the CHANGELOG's PR links, plus the release PR's reviewers.
+Give first-time contributors a special mention of their own.
+Find them by comparing the authors since the previous release with all earlier ones (commits and merged PRs), and check each is not just someone who merged a PR.
